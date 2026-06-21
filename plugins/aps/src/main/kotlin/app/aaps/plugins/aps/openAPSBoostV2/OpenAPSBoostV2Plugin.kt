@@ -30,7 +30,6 @@ import app.aaps.core.interfaces.constraints.PluginConstraints
 import app.aaps.core.interfaces.db.PersistenceLayer
 import app.aaps.core.interfaces.db.ProcessedTbrEbData
 import app.aaps.plugins.aps.openAPSBoost.HrActivityCalculator
-import app.aaps.plugins.aps.openAPSBoost.StepService
 import app.aaps.plugins.aps.openAPSSMB.GlucoseStatusCalculatorSMB
 import app.aaps.core.interfaces.iob.IobCobCalculator
 import app.aaps.core.interfaces.logging.AAPSLogger
@@ -442,10 +441,13 @@ open class OpenAPSBoostV2Plugin @Inject constructor(
             aapsLogger.debug(LTag.APS, "Boost disabled due to high temptarget of $targetBg")
         }
 
-        val recentSteps5Min = StepService.getRecentStepCount5Min()
-        val recentSteps15Min = StepService.getRecentStepCount15Min()
-        val recentSteps30Min = StepService.getRecentStepCount30Min()
-        val recentSteps60Min = StepService.getRecentStepCount60Min()
+        // Step counts from database (Wear device)
+        val stepsFromDb = persistenceLayer.getStepsCountFromTime(now - 60 * 60 * 1000L)
+        val lastSteps = stepsFromDb.lastOrNull()
+        val recentSteps5Min = lastSteps?.steps5min ?: 0
+        val recentSteps15Min = lastSteps?.steps15min ?: 0
+        val recentSteps30Min = lastSteps?.steps30min ?: 0
+        val recentSteps60Min = lastSteps?.steps60min ?: 0
 
         debug.append("\nSteps: 5m=$recentSteps5Min 15m=$recentSteps15Min 30m=$recentSteps30Min 60m=$recentSteps60Min")
 
@@ -840,11 +842,13 @@ open class OpenAPSBoostV2Plugin @Inject constructor(
             if (delta2 < 0 && improvement > 0) Math.abs(delta2) * improvement else null
         }.maxOrNull()?.toDouble() ?: 0.0
 
-        // 7. Step counts
-        val recentSteps5Min = StepService.getRecentStepCount5Min()
-        val recentSteps15Min = StepService.getRecentStepCount15Min()
-        val recentSteps30Min = StepService.getRecentStepCount30Min()
-        val recentSteps60Min = StepService.getRecentStepCount60Min()
+        // 7. Step counts from database (Wear device)
+        val stepsFromDb = persistenceLayer.getStepsCountFromTime(now - 60 * 60 * 1000L)
+        val lastSteps = stepsFromDb.lastOrNull()
+        val recentSteps5Min = lastSteps?.steps5min ?: 0
+        val recentSteps15Min = lastSteps?.steps15min ?: 0
+        val recentSteps30Min = lastSteps?.steps30min ?: 0
+        val recentSteps60Min = lastSteps?.steps60min ?: 0
 
         // ---- Build the OapsProfileBoost ----
 

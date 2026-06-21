@@ -443,10 +443,13 @@ open class OpenAPSBoostPlugin @Inject constructor(
             aapsLogger.debug(LTag.APS, "Boost disabled due to high temptarget of $targetBg")
         }
 
-        val recentSteps5Min = StepService.getRecentStepCount5Min()
-        val recentSteps15Min = StepService.getRecentStepCount15Min()
-        val recentSteps30Min = StepService.getRecentStepCount30Min()
-        val recentSteps60Min = StepService.getRecentStepCount60Min()
+        // Step counts from database (Wear device)
+        val stepsFromDb = persistenceLayer.getStepsCountFromTime(now - 60 * 60 * 1000L)
+        val lastSteps = stepsFromDb.lastOrNull()
+        val recentSteps5Min = lastSteps?.steps5min ?: 0
+        val recentSteps15Min = lastSteps?.steps15min ?: 0
+        val recentSteps30Min = lastSteps?.steps30min ?: 0
+        val recentSteps60Min = lastSteps?.steps60min ?: 0
 
         debug.append("\nSteps: 5m=$recentSteps5Min 15m=$recentSteps15Min 30m=$recentSteps30Min 60m=$recentSteps60Min")
 
@@ -869,11 +872,13 @@ open class OpenAPSBoostPlugin @Inject constructor(
             }
         }
 
-        // 7. Step counts
-        val recentSteps5Min = StepService.getRecentStepCount5Min()
-        val recentSteps15Min = StepService.getRecentStepCount15Min()
-        val recentSteps30Min = StepService.getRecentStepCount30Min()
-        val recentSteps60Min = StepService.getRecentStepCount60Min()
+        // 7. Step counts from database (Wear device)
+        val stepsFromDb = persistenceLayer.getStepsCountFromTime(now - 60 * 60 * 1000L)
+        val lastSteps = stepsFromDb.lastOrNull()
+        val recentSteps5Min = lastSteps?.steps5min ?: 0
+        val recentSteps15Min = lastSteps?.steps15min ?: 0
+        val recentSteps30Min = lastSteps?.steps30min ?: 0
+        val recentSteps60Min = lastSteps?.steps60min ?: 0
 
         // ---- Build the OapsProfileBoost ----
 
