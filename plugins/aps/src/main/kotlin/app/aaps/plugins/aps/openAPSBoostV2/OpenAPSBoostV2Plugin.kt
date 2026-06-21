@@ -443,7 +443,7 @@ open class OpenAPSBoostV2Plugin @Inject constructor(
 
         // Step counts from database (Wear device)
         val stepsFromDb = persistenceLayer.getStepsCountFromTime(now - 60 * 60 * 1000L)
-        val lastSteps = stepsFromDb.lastOrNull()
+        val lastSteps = stepsFromDb.lastOrNull { it.duration == 60 * 60 * 1000L }
         val recentSteps5Min = lastSteps?.steps5min ?: 0
         val recentSteps15Min = lastSteps?.steps15min ?: 0
         val recentSteps30Min = lastSteps?.steps30min ?: 0
@@ -844,7 +844,7 @@ open class OpenAPSBoostV2Plugin @Inject constructor(
 
         // 7. Step counts from database (Wear device)
         val stepsFromDb = persistenceLayer.getStepsCountFromTime(now - 60 * 60 * 1000L)
-        val lastSteps = stepsFromDb.lastOrNull()
+        val lastSteps = stepsFromDb.lastOrNull { it.duration == 60 * 60 * 1000L }
         val recentSteps5Min = lastSteps?.steps5min ?: 0
         val recentSteps15Min = lastSteps?.steps15min ?: 0
         val recentSteps30Min = lastSteps?.steps30min ?: 0
