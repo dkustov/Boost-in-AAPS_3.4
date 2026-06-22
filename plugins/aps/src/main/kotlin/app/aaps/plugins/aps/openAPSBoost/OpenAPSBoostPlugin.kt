@@ -455,10 +455,10 @@ open class OpenAPSBoostPlugin @Inject constructor(
 
         debug.append("\nSteps: 5m=$recentSteps5Min 15m=$recentSteps15Min 30m=$recentSteps30Min 60m=$recentSteps60Min")
 
-        // Health Connect status (use string keys to avoid dependency on sync module)
-        val hcEnabled = preferences.getBoolean("health_connect_enabled", false)
-        val hcHrEnabled = preferences.getBoolean("health_connect_heart_rate", false)
-        val hcStepsEnabled = preferences.getBoolean("health_connect_steps", false)
+        // Health Connect status
+        val hcEnabled = preferences.get(BooleanKey.HealthConnectEnabled)
+        val hcHrEnabled = preferences.get(BooleanKey.HealthConnectHeartRate)
+        val hcStepsEnabled = preferences.get(BooleanKey.HealthConnectSteps)
         debug.append("\nHealth Connect: enabled=$hcEnabled HR=$hcHrEnabled Steps=$hcStepsEnabled")
 
         // Sleep-in detection
