@@ -87,16 +87,23 @@ class HealthConnectPlugin @Inject constructor(
 
     private fun initializeHealthConnect() {
         val availability = HealthConnectClient.getSdkStatus(context)
+        aapsLogger.warn(LTag.HEALTH_CONNECT, "Health Connect SDK status: $availability (SDK_AVAILABLE=${HealthConnectClient.SDK_AVAILABLE})")
         if (availability != HealthConnectClient.SDK_AVAILABLE) {
-            aapsLogger.warn(LTag.HEALTH_CONNECT, "Health Connect not available: $availability")
+            aapsLogger.warn(LTag.HEALTH_CONNECT, "Health Connect not available, returning")
             return
         }
-        healthConnectClient = HealthConnectClient.getOrCreate(context)
+
+        try {
+            healthConnectClient = HealthConnectClient.getOrCreate(context)
+        } catch (e: Exception) {
+            aapsLogger.error(LTag.HEALTH_CONNECT, "Error creating Health Connect client", e)
+            return
+        }
 
         // Check if permissions are granted
         scope.launch {
             if (!checkPermissions()) {
-                aapsLogger.warn(LTag.HEALTH_CONNECT, "Health Connect permissions not granted")
+                aapsLogger.warn(LTag.HEALTH_CONNECT, "Health Connect permissions not granted, requesting...")
                 // Launch permission request activity
                 val intent = Intent(context, HealthConnectPermissionActivity::class.java)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -108,9 +115,13 @@ class HealthConnectPlugin @Inject constructor(
     }
 
     private suspend fun checkPermissions(): Boolean {
-        val client = healthConnectClient ?: return false
+        val client = healthConnectClient ?: run {
+            aapsLogger.error(LTag.HEALTH_CONNECT, "checkPermissions: client is null")
+            return false
+        }
         return try {
             val granted = client.permissionController.getGrantedPermissions()
+            aapsLogger.warn(LTag.HEALTH_CONNECT, "Granted permissions: $granted, required: $permissions")
             permissions.all { it in granted }
         } catch (e: Exception) {
             aapsLogger.error(LTag.HEALTH_CONNECT, "Error checking permissions", e)
