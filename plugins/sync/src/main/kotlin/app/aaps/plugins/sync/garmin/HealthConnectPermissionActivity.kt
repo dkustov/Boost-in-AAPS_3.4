@@ -28,7 +28,7 @@ class HealthConnectPermissionActivity : Activity() {
         val availability = HealthConnectClient.getSdkStatus(this)
         if (availability != HealthConnectClient.SDK_AVAILABLE) {
             Log.w(TAG, "Health Connect not available: $availability")
-            ToastUtils.warn(this, getString(R.string.health_connect_not_available))
+            ToastUtils.warnToast(this, getString(R.string.health_connect_not_available))
             finish()
             return
         }
@@ -44,10 +44,10 @@ class HealthConnectPermissionActivity : Activity() {
         if (requestCode == HEALTH_CONNECT_PERMISSIONS_REQUEST_CODE) {
             if (resultCode == Activity.RESULT_OK) {
                 Log.i(TAG, "Health Connect permissions granted")
-                ToastUtils.info(this, getString(R.string.health_connect_permission_granted))
+                ToastUtils.infoToast(this, getString(R.string.health_connect_permission_granted))
             } else {
                 Log.w(TAG, "Health Connect permissions denied")
-                ToastUtils.warn(this, getString(R.string.health_connect_permission_not_granted))
+                ToastUtils.warnToast(this, getString(R.string.health_connect_permission_not_granted))
             }
         }
         finish()
