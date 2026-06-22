@@ -19,6 +19,7 @@ android {
 
 dependencies {
 
+    api(project(":core:data"))
     api(libs.net.danlew.android.joda)
 
     //Firebase
