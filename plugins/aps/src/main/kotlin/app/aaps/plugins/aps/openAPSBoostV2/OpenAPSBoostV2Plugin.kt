@@ -54,7 +54,6 @@ import app.aaps.core.interfaces.utils.DateUtil
 import app.aaps.core.interfaces.utils.HardLimits
 import app.aaps.core.interfaces.utils.Round
 import app.aaps.core.keys.BooleanKey
-import app.aaps.plugins.sync.garmin.keys.HealthConnectBooleanKey
 import app.aaps.core.keys.DoubleKey
 import app.aaps.core.keys.IntKey
 import app.aaps.core.keys.IntentKey
@@ -455,9 +454,9 @@ open class OpenAPSBoostV2Plugin @Inject constructor(
         debug.append("\nSteps: 5m=$recentSteps5Min 15m=$recentSteps15Min 30m=$recentSteps30Min 60m=$recentSteps60Min")
 
         // Health Connect status
-        val hcEnabled = preferences.get(HealthConnectBooleanKey.HealthConnectEnabled)
-        val hcHrEnabled = preferences.get(HealthConnectBooleanKey.HealthConnectHeartRate)
-        val hcStepsEnabled = preferences.get(HealthConnectBooleanKey.HealthConnectSteps)
+        val hcEnabled = preferences.get(app.aaps.plugins.sync.garmin.keys.HealthConnectBooleanKey.HealthConnectEnabled)
+        val hcHrEnabled = preferences.get(app.aaps.plugins.sync.garmin.keys.HealthConnectBooleanKey.HealthConnectHeartRate)
+        val hcStepsEnabled = preferences.get(app.aaps.plugins.sync.garmin.keys.HealthConnectBooleanKey.HealthConnectSteps)
         debug.append("\nHealth Connect: enabled=$hcEnabled HR=$hcHrEnabled Steps=$hcStepsEnabled")
 
         // Sleep-in detection
