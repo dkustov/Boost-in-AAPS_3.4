@@ -14,6 +14,7 @@ import app.aaps.core.interfaces.rx.AapsSchedulers
 import app.aaps.core.interfaces.rx.weardata.EventData
 import app.aaps.wear.comm.IntentWearToMobile
 import io.reactivex.rxjava3.disposables.Disposable
+import android.os.SystemClock
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToLong
 
@@ -24,8 +25,8 @@ class StepCountListener(
 ) : SensorEventListener, Disposable {
 
     private val samplingIntervalMillis = 40_000L
-    private val stepsMap = LinkedHashMap<Long, Int>()
-    private val fiveMinutesInMs = 300000
+    private val stepsMap = LinkedHashMap<Long, Int>()  // key: slot timestamp (elapsedRealtime)
+    private val fiveMinutesInMs = 300_000L
     private val numOf5MinBlocksToKeep = 40
     private var previousStepCount = -1
     private var schedule: Disposable? = null
@@ -72,7 +73,8 @@ class StepCountListener(
     }
 
     private fun currentTimeIn5Min(): Long {
-        return (System.currentTimeMillis() / fiveMinutesInMs.toDouble()).roundToLong()
+        // Используем elapsedRealtime - не зависит от перевода времени
+        return (SystemClock.elapsedRealtime() / fiveMinutesInMs.toDouble()).roundToLong()
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -116,20 +118,11 @@ class StepCountListener(
         send(System.currentTimeMillis())
     }
 
-    private fun getStepsInLast5Min(): Int {
-        val now = currentTimeIn5Min() - 1
-        return if (stepsMap.contains(now)) stepsMap.getValue(now) else 0
-    }
+    private fun getStepsInLast5Min(): Int = getStepsInLastXMin(1)
 
-    private fun getStepsInLast10Min(): Int {
-        val tenMinAgo = currentTimeIn5Min() - 2
-        return if (stepsMap.contains(tenMinAgo)) stepsMap.getValue(tenMinAgo) else 0
-    }
+    private fun getStepsInLast10Min(): Int = getStepsInLastXMin(2)
 
-    private fun getStepsInLast15Min(): Int {
-        val fifteenMinAgo = currentTimeIn5Min() - 3
-        return if (stepsMap.contains(fifteenMinAgo)) stepsMap.getValue(fifteenMinAgo) else 0
-    }
+    private fun getStepsInLast15Min(): Int = getStepsInLastXMin(3)
 
     private fun getStepsInLast30Min(): Int {
         return getStepsInLastXMin(6)
@@ -234,10 +227,17 @@ class StepCountListener(
 
     private fun getStepsInLastXMin(numberOf5MinIncrements: Int): Int {
         var stepCount = 0
-        val thirtyMinAgo = currentTimeIn5Min() - numberOf5MinIncrements
-        val now = currentTimeIn5Min()
+        val now = currentTimeIn5Min() - 1  // exclude current incomplete slot
+        val cutoff = now - numberOf5MinIncrements + 1  // inclusive
+
+        // Проверяем наличие данных за нужный период
+        val hasDataForPeriod = stepsMap.keys.any { it in cutoff..now }
+        if (!hasDataForPeriod) {
+            return 0  // нет данных за этот период
+        }
+
         for (entry in stepsMap.entries) {
-            if (entry.key in (thirtyMinAgo + 1)..now) {
+            if (entry.key in cutoff..now) {
                 stepCount += entry.value
             }
         }
