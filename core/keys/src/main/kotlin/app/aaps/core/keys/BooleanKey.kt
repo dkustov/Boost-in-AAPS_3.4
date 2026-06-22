@@ -129,7 +129,7 @@ enum class BooleanKey(
     WearCustomWatchfaceAuthorization(key = "wear_custom_watchface_autorization", defaultValue = false),
     WearNotifyOnSmb(key = "wear_notifySMB", defaultValue = true),
     WearBroadcastData(key = "wear_broadcast_data", defaultValue = false),
-    HealthConnectEnabled(key = "health_connect_enabled", defaultValue = false),
+    HealthConnectEnabled(key = "health_connect_enabled", defaultValue = true),
     HealthConnectHeartRate(key = "health_connect_heart_rate", defaultValue = false, dependency = HealthConnectEnabled),
     HealthConnectSteps(key = "health_connect_steps", defaultValue = false, dependency = HealthConnectEnabled),
     WizardCalculationVisible("wizard_calculation_visible", defaultValue = false),
