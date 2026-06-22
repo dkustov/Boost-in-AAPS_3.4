@@ -28,26 +28,26 @@ class HealthConnectPermissionActivity : Activity() {
         val availability = HealthConnectClient.getSdkStatus(this)
         if (availability != HealthConnectClient.SDK_AVAILABLE) {
             Log.w(TAG, "Health Connect not available: $availability")
-            ToastUtils.showToastInUiThread(this, R.string.health_connect_not_available)
+            ToastUtils.warn(this, getString(R.string.health_connect_not_available))
             finish()
             return
         }
 
         val permissionRequest = PermissionController.createRequestPermissionResultContract()
         val intent = permissionRequest.createIntent(this, permissions)
-        startActivityForResult(intent, HEALTH_CONNECT_PERMISSIONS_REQUEST)
+        startActivityForResult(intent, HEALTH_CONNECT_PERMISSIONS_REQUEST_CODE)
     }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == HEALTH_CONNECT_PERMISSIONS_REQUEST) {
+        if (requestCode == HEALTH_CONNECT_PERMISSIONS_REQUEST_CODE) {
             if (resultCode == Activity.RESULT_OK) {
                 Log.i(TAG, "Health Connect permissions granted")
-                ToastUtils.infoToast(this, "Health Connect permissions granted")
+                ToastUtils.info(this, getString(R.string.health_connect_permission_granted))
             } else {
                 Log.w(TAG, "Health Connect permissions denied")
-                ToastUtils.warnToast(this, R.string.health_connect_permission_not_granted)
+                ToastUtils.warn(this, getString(R.string.health_connect_permission_not_granted))
             }
         }
         finish()
@@ -55,6 +55,6 @@ class HealthConnectPermissionActivity : Activity() {
 
     companion object {
         private const val TAG = "HealthConnectPermAct"
-        const val HEALTH_CONNECT_PERMISSIONS_REQUEST = 1001
+        private const val HEALTH_CONNECT_PERMISSIONS_REQUEST_CODE = 1001
     }
 }

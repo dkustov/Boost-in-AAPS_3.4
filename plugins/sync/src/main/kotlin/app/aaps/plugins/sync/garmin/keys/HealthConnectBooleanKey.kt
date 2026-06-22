@@ -1,23 +1,23 @@
 package app.aaps.plugins.sync.garmin.keys
 
-import app.aaps.core.keys.BooleanKey
-import app.aaps.core.keys.PreferencesBuilder
-import app.aaps.core.keys.StringKey
-import app.aaps.plugins.sync.R
+import app.aaps.core.keys.interfaces.BooleanPreferenceKey
 
-enum class HealthConnectBooleanKey(override val builder: PreferencesBuilder) : BooleanKey {
+enum class HealthConnectBooleanKey(
+    override val key: String,
+    override val defaultValue: Boolean,
+    override val calculatedDefaultValue: Boolean = false,
+    override val defaultedBySM: Boolean = false,
+    override val showInApsMode: Boolean = true,
+    override val showInNsClientMode: Boolean = true,
+    override val showInPumpControlMode: Boolean = true,
+    override val dependency: BooleanPreferenceKey? = null,
+    override val negativeDependency: BooleanPreferenceKey? = null,
+    override val hideParentScreenIfHidden: Boolean = false,
+    override val engineeringModeOnly: Boolean = false,
+    override val exportable: Boolean = true
+) : BooleanPreferenceKey {
 
-    HealthConnectEnabled(builder = PreferencesBuilder {
-        title = R.string.health_connect
-        summary = R.string.health_connect_description
-    }.turnOnToStart()),
-
-    HealthConnectHeartRate(builder = PreferencesBuilder {
-        title = R.string.health_connect_heart_rate
-    }.dependency(HealthConnectEnabled.key)),
-
-    HealthConnectSteps(builder = PreferencesBuilder {
-        title = R.string.health_connect_steps
-    }.dependency(HealthConnectEnabled.key));
-
+    HealthConnectEnabled("health_connect_enabled", false),
+    HealthConnectHeartRate("health_connect_heart_rate", false, dependency = HealthConnectEnabled),
+    HealthConnectSteps("health_connect_steps", false, dependency = HealthConnectEnabled);
 }

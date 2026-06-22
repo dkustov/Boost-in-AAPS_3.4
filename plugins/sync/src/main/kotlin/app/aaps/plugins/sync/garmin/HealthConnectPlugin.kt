@@ -43,7 +43,7 @@ import javax.inject.Singleton
 class HealthConnectPlugin @Inject constructor(
     aapsLogger: AAPSLogger,
     rh: ResourceHelper,
-    private val preferences: Preferences,
+    private val prefs: Preferences,
     private val aapsSchedulers: AapsSchedulers,
     private val context: Context,
     private val rxBus: RxBus,
@@ -58,7 +58,7 @@ class HealthConnectPlugin @Inject constructor(
         .preferencesId(PluginDescription.PREFERENCE_SCREEN)
         .description(R.string.health_connect_description),
     ownPreferences = listOf(HealthConnectBooleanKey::class.java),
-    aapsLogger, rh, preferences
+    aapsLogger, rh, prefs
 ) {
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -73,7 +73,7 @@ class HealthConnectPlugin @Inject constructor(
 
     override fun onStart() {
         super.onStart()
-        if (isEnabled()) {
+        if (prefs.get(HealthConnectBooleanKey.HealthConnectEnabled)) {
             initializeHealthConnect()
             startPeriodicSync()
         }
@@ -94,18 +94,20 @@ class HealthConnectPlugin @Inject constructor(
         healthConnectClient = HealthConnectClient.getOrCreate(context)
 
         // Check if permissions are granted
-        if (!checkPermissions()) {
-            aapsLogger.warn(LTag.HEALTH_CONNECT, "Health Connect permissions not granted")
-            // Launch permission request activity
-            val intent = Intent(context, HealthConnectPermissionActivity::class.java)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
-            return
+        scope.launch {
+            if (!checkPermissions()) {
+                aapsLogger.warn(LTag.HEALTH_CONNECT, "Health Connect permissions not granted")
+                // Launch permission request activity
+                val intent = Intent(context, HealthConnectPermissionActivity::class.java)
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+                return@launch
+            }
+            aapsLogger.info(LTag.HEALTH_CONNECT, "Health Connect client initialized")
         }
-        aapsLogger.info(LTag.HEALTH_CONNECT, "Health Connect client initialized")
     }
 
-    private fun checkPermissions(): Boolean {
+    private suspend fun checkPermissions(): Boolean {
         val client = healthConnectClient ?: return false
         return try {
             val granted = client.permissionController.getGrantedPermissions()
@@ -126,7 +128,7 @@ class HealthConnectPlugin @Inject constructor(
     }
 
     private fun syncData() {
-        if (!isEnabled()) return
+        if (!prefs.get(HealthConnectBooleanKey.HealthConnectEnabled)) return
         if (healthConnectClient == null) {
             initializeHealthConnect()
             if (healthConnectClient == null) return
@@ -143,7 +145,7 @@ class HealthConnectPlugin @Inject constructor(
     }
 
     private suspend fun syncHeartRate() {
-        if (!preferences.get(HealthConnectBooleanKey.HealthConnectHeartRate)) return
+        if (!prefs.get(HealthConnectBooleanKey.HealthConnectHeartRate)) return
         if (healthConnectClient == null) return
 
         val now = System.currentTimeMillis()
@@ -179,7 +181,7 @@ class HealthConnectPlugin @Inject constructor(
     }
 
     private suspend fun syncSteps() {
-        if (!preferences.get(HealthConnectBooleanKey.HealthConnectSteps)) return
+        if (!prefs.get(HealthConnectBooleanKey.HealthConnectSteps)) return
         if (healthConnectClient == null) return
 
         val now = System.currentTimeMillis()
@@ -232,6 +234,4 @@ class HealthConnectPlugin @Inject constructor(
             addPreference(AdaptiveSwitchPreference(ctx = context, booleanKey = HealthConnectBooleanKey.HealthConnectSteps, title = R.string.health_connect_steps))
         }
     }
-
-    private fun isEnabled(): Boolean = preferences.get(HealthConnectBooleanKey.HealthConnectEnabled)
 }
