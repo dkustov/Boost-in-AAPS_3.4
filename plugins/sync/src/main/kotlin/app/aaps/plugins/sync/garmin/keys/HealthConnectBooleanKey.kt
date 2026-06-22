@@ -17,7 +17,7 @@ enum class HealthConnectBooleanKey(
     override val exportable: Boolean = true
 ) : BooleanPreferenceKey {
 
-    HealthConnectEnabled("health_connect_enabled", false),
-    HealthConnectHeartRate("health_connect_heart_rate", false, dependency = HealthConnectEnabled),
-    HealthConnectSteps("health_connect_steps", false, dependency = HealthConnectEnabled);
+    HealthConnectEnabled("health_connect_enabled", true),
+    HealthConnectHeartRate("health_connect_heart_rate", true, dependency = HealthConnectEnabled),
+    HealthConnectSteps("health_connect_steps", true, dependency = HealthConnectEnabled);
 }
