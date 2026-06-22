@@ -94,21 +94,23 @@ class StepCountListener(
 
             Sensor.TYPE_STEP_COUNTER  -> {
                 if (movementDetected && event.values.isNotEmpty()) {
-                    val now = currentTimeIn5Min()
                     val stepCount = event.values[0].toInt()
                     if (previousStepCount >= 0) {
-                        var recentStepCount = stepCount - previousStepCount
-                        if (stepsMap.contains(now)) {
-                            recentStepCount += stepsMap.getValue(now)
+                        val recentStepCount = stepCount - previousStepCount
+                        // Записываем в предыдущий слот (текущий ещё не завершён)
+                        val previousSlot = currentTimeIn5Min() - 1
+                        if (stepsMap.contains(previousSlot)) {
+                            stepsMap[previousSlot] = stepsMap.getValue(previousSlot) + recentStepCount
+                        } else {
+                            stepsMap[previousSlot] = recentStepCount
                         }
-                        stepsMap[now] = recentStepCount
                     }
                     previousStepCount = stepCount
 
-                    if (stepsMap.size > numOf5MinBlocksToKeep) {
-                        val removeBefore = now - numOf5MinBlocksToKeep
-                        stepsMap.entries.removeIf { it.key < removeBefore }
-                    }
+                    // Очистка старых слотов
+                    val currentSlot = currentTimeIn5Min()
+                    val removeBefore = currentSlot - numOf5MinBlocksToKeep
+                    stepsMap.entries.removeIf { it.key < removeBefore }
                 }
             }
         }
