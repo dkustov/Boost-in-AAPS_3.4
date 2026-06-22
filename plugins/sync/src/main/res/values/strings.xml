@@ -209,4 +209,11 @@
     <string name="garmin_request_key">Request Key</string>
     <string name="garmin_request_key_summary">Optional key to secure HTTP communication between Garmin device and AAPS.</string>
 
+    <!-- HealthConnect -->
+    <string name="health_connect">Health Connect</string>
+    <string name="health_connect_description">Read heart rate and steps from Health Connect</string>
+    <string name="health_connect_not_available">Health Connect is not available on this device</string>
+    <string name="health_connect_permission_not_granted">Health Connect permissions not granted</string>
+    <string name="health_connect_heart_rate">Read heart rate</string>
+    <string name="health_connect_steps">Read steps</string>
 </resources>

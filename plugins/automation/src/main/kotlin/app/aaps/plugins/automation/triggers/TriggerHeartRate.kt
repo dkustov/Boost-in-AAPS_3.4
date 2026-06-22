@@ -3,6 +3,7 @@ package app.aaps.plugins.automation.triggers
 import android.widget.LinearLayout
 import androidx.annotation.VisibleForTesting
 import app.aaps.core.interfaces.logging.LTag
+import app.aaps.core.utils.HeartRateDedup
 import app.aaps.core.utils.JsonHelper
 import app.aaps.plugins.automation.R
 import app.aaps.plugins.automation.elements.Comparator
@@ -31,7 +32,7 @@ class TriggerHeartRate(injector: HasAndroidInjector) : Trigger(injector) {
             return true
         }
         val start = dateUtil.now() - averageHeartRateDurationMillis
-        val hrs = persistenceLayer.getHeartRatesFromTime(start)
+        val hrs = HeartRateDedup.deduplicate(persistenceLayer.getHeartRatesFromTime(start))
         val duration = hrs.takeUnless { it.isEmpty() }?.sumOf { hr -> hr.duration } ?: 0L
         if (duration == 0L) {
             aapsLogger.info(LTag.AUTOMATION, "HR not ready, no heart rate measured for ${friendlyDescription()}")

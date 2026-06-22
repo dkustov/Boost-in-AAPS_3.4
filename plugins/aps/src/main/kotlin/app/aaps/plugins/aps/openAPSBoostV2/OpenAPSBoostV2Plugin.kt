@@ -68,7 +68,9 @@ import app.aaps.core.objects.extensions.put
 import app.aaps.core.objects.extensions.store
 import app.aaps.core.objects.extensions.target
 import app.aaps.core.objects.profile.ProfileSealed
+import app.aaps.core.utils.HeartRateDedup
 import app.aaps.core.utils.MidnightUtils
+import app.aaps.core.utils.StepsDedup
 import app.aaps.core.validators.preferences.AdaptiveDoublePreference
 import app.aaps.core.validators.preferences.AdaptiveIntPreference
 import app.aaps.core.validators.preferences.AdaptiveIntentPreference
@@ -441,8 +443,8 @@ open class OpenAPSBoostV2Plugin @Inject constructor(
             aapsLogger.debug(LTag.APS, "Boost disabled due to high temptarget of $targetBg")
         }
 
-        // Step counts from database (Wear device)
-        val stepsFromDb = persistenceLayer.getStepsCountFromTime(now - 60 * 60 * 1000L)
+        // Step counts from database (Wear device) - deduplicate by priority
+        val stepsFromDb = StepsDedup.deduplicate(persistenceLayer.getStepsCountFromTime(now - 60 * 60 * 1000L))
         val lastSteps = stepsFromDb.lastOrNull { it.duration == 60 * 60 * 1000L }
         val recentSteps5Min = lastSteps?.steps5min ?: 0
         val recentSteps15Min = lastSteps?.steps15min ?: 0
@@ -478,7 +480,7 @@ open class OpenAPSBoostV2Plugin @Inject constructor(
             val hrClassification: HrActivityCalculator.HrClassificationResult? =
                 if (hrIntegrationEnabled) {
                     val windowMs = hrWindowMinutes * 60_000L
-                    val hrReadings = persistenceLayer.getHeartRatesFromTime(now - windowMs)
+                    val hrReadings = HeartRateDedup.deduplicate(persistenceLayer.getHeartRatesFromTime(now - windowMs))
                     HrActivityCalculator.classify(
                         hrReadings = hrReadings,
                         nowMillis = now,
@@ -842,8 +844,8 @@ open class OpenAPSBoostV2Plugin @Inject constructor(
             if (delta2 < 0 && improvement > 0) Math.abs(delta2) * improvement else null
         }.maxOrNull()?.toDouble() ?: 0.0
 
-        // 7. Step counts from database (Wear device)
-        val stepsFromDb = persistenceLayer.getStepsCountFromTime(now - 60 * 60 * 1000L)
+        // 7. Step counts from database (Wear device) - deduplicate by priority
+        val stepsFromDb = StepsDedup.deduplicate(persistenceLayer.getStepsCountFromTime(now - 60 * 60 * 1000L))
         val lastSteps = stepsFromDb.lastOrNull { it.duration == 60 * 60 * 1000L }
         val recentSteps5Min = lastSteps?.steps5min ?: 0
         val recentSteps15Min = lastSteps?.steps15min ?: 0
